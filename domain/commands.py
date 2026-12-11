@@ -61,9 +61,14 @@ NO_REPLAY = frozenset({
 })
 
 
-from domain import frame_room
-OPERATIONS['recommend-frame-fit'] = (frame_room.list_fits, ('viewer', 'operator', 'admin'))
+from domain import frame_room, sample_pairs
+OPERATIONS['recommend-frame-fit'] = (sample_pairs.frame_fit, ('viewer', 'operator', 'admin'))
 NO_REPLAY = NO_REPLAY | {'recommend-frame-fit'}
+OPERATIONS['recommend-sample-pair'] = (sample_pairs.recommend, ('viewer', 'operator', 'admin'))
+OPERATIONS['inspect-sample-pair'] = (sample_pairs.inspect, ALL)
+OPERATIONS['list-sample-pair'] = (sample_pairs.list_pairs, ALL)
+OPERATIONS['record-sample-choice'] = (sample_pairs.choose, TEAM)
+NO_REPLAY = NO_REPLAY | {'recommend-sample-pair','inspect-sample-pair','list-sample-pair','record-sample-choice'}
 
 
 OPERATIONS['hold-frame-fit'] = (frame_room.issue, TEAM)

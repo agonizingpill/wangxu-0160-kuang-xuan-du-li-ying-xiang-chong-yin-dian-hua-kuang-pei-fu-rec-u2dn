@@ -18,3 +18,15 @@
 `hold-frame-fit` 接收 `request`、`fitting`、`lot` 和推荐返回的 `revisions`。每个凭证占用约定件数。用 `inspect-frame-hold` 重验 `ticket`；当开窗、实物尺寸、库存批或客订裁边参数改变时，重算配幅并释放旧凭证。`release-frame-hold` 幂等释放。
 
 `layout` 的 `keep_start/end` 表示不被遮盖的相纸毫米坐标，`trim_before/after` 表示为装入内槽必须物理裁除的左右或上下毫米，`mat_before/after` 表示需要用卡纸填补的毫米。`visible_loss_bp` 向上取整，范围用半开区间。
+
+## 柜台样框配对
+
+每张新客单只摆两只样框，问得清一件事：
+
+- `question=color`：同价异色，问客人在这个价位喜欢黑框还是原木色。
+- `question=price`：同色异档，问客人肯不肯为这种颜色多花一档（示例为 40 元）。
+
+推荐按「已摆次数」均衡，100 张同样照片、四款在售框的客单里每款上台 45 到 55 次、两类问题各半。柜台可按 `order_ref` 逐单调用，也可用 `order_refs` 批量提交。
+
+摆台时把两只框的当时报价冻结在原单上。客人隔天回话时用 `record-sample-choice` 按原单号补登；只认当时摆过的款和当时报价，晚到的调价记录不会改写旧单。以客单号为主键，回话重试读回同一条，不重复计票；没摆过的款报 `not_shown`。
+

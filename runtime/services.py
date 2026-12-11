@@ -27,7 +27,7 @@ def attest():
 def snapshot():
     target = storage.location().with_name("latest.snapshot")
     temporary = target.with_suffix(".staging")
-    with closing(storage.connect()) as source, closing(sqlite3.connect(temporary)) as output:
+    with storage.connection() as source, closing(sqlite3.connect(temporary)) as output:
         source.backup(output, pages=64)
         if output.execute("PRAGMA quick_check").fetchone()[0] != "ok":
             raise RuntimeError("Snapshot failed integrity check")
